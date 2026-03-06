@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Process Monitoring Dashboard</title>
+
+<style>
+
+body{
+font-family:Arial;
+padding:40px;
+margin:0;
+background:linear-gradient(135deg,#3a116e,#000000);
+color:white;
+}
+
+/* title */
+
+h1{
+font-size:36px;
+margin-bottom:30px;
+}
+
+/* main dashboard card */
+
+.container{
+
+background:rgba(255,255,255,0.08);
+backdrop-filter: blur(10px);
+
+border-radius:15px;
+padding:30px;
+
+box-shadow:
+0 0 40px rgba(0,0,0,0.4),
+0 0 20px rgba(170,0,255,0.4);
+
+}
+
+/* button */
+
+button{
+
+background:linear-gradient(135deg,#8338ec,#000000);
+border:none;
+color:white;
+padding:12px 25px;
+border-radius:8px;
+
+cursor:pointer;
+font-weight:bold;
+
+}
+
+button:hover{
+
+background:linear-gradient(135deg,#9d4edd,#7209b7);
+
+}
+
+/* log box */
+
+#logs{
+
+background:#0b0b0b;
+border-radius:10px;
+padding:20px;
+
+height:420px;
+overflow:auto;
+
+font-family:monospace;
+white-space:pre-wrap;
+
+margin-top:20px;
+
+}
+
+/* alert colors */
+
+.high{
+color:#ff0000;
+font-weight:bold;
+}
+
+.medium{
+color:#ffe878;
+}
+
+.low{
+color:#ffffff;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Monitoring Dashboard</h1>
+
+<div class="container">
+
+<button onclick="loadLogs()">Refresh Logs</button>
+
+<div id="logs">Waiting for logs...</div>
+
+</div>
+
+<script>
+
+function loadLogs(){
+
+fetch("/logs")
+.then(res=>res.text())
+.then(data=>{
+
+let lines=data.split("\n")
+let formatted=""
+
+lines.forEach(line=>{
+
+if(line.includes("[High]")){
+formatted += "<span class='high'>"+line+"</span><br>"
+}
+
+else if(line.includes("[Medium]")){
+formatted += "<span class='medium'>"+line+"</span><br>"
+}
+
+else if(line.includes("[Low]")){
+formatted += "<span class='low'>"+line+"</span><br>"
+}
+
+else{
+formatted += line+"<br>"
+}
+
+})
+
+document.getElementById("logs").innerHTML=formatted
+
+})
+
+}
+
+setInterval(loadLogs,10000)
+
+</script>
+
+</body>
+</html>
